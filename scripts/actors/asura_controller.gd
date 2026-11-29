@@ -630,6 +630,17 @@ func hit_enemy(body: Node) -> void:
 		var cut_point: Vector2 = body.cut_by_asura(global_position, facing)
 		spawn_hit_effect_at(cut_point)
 		return
+	# Vật bọc sắt (hộp sắt) chém không vỡ: tự toé lửa, kêu "keng" và rung ở
+	# đúng mặt bị chém, nên không dùng hiệu ứng chém thường.
+	if body.is_in_group(&"armored") and body.has_method("deflect_hit"):
+		hit_enemies.append(body)
+		# Lấy hoành độ của Asura và tung độ của nhát chém: tia lửa toé ở mặt hộp
+		# phía Asura đứng, đúng tầm cao lưỡi kiếm (chém từ trên xuống thì toé
+		# trên nóc).
+		var swing_y := attack_shape.global_position.y if attack_shape else global_position.y
+		var hit_from := Vector2(global_position.x, swing_y)
+		body.deflect_hit(hit_from)
+		return
 	# Vật phá được (hộp gỗ) cũng ăn đòn chém, nhưng không phải quái nên không die().
 	if body.is_in_group("breakable"):
 		hit_enemies.append(body)

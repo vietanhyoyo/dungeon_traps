@@ -13,6 +13,7 @@ size = Vector2(20, 30)
 modulate = Color(0.6, 0.6, 0.6, 1)
 script = ExtResource("1_script")
 push_speed = 100.0
+armored = true
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
 texture = ExtResource("2_texture")

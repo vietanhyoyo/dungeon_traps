@@ -6,6 +6,9 @@ extends CharacterBody2D
 ##
 ## Scene nào có node con "FireSensor" (Area2D) thì hộp dập tắt fire trap khi được
 ## đẩy qua — dùng cho hộp sắt.
+##
+## Hộp armored (hộp sắt) chém không vỡ: đòn chém hay mũi tên trúng vào chỉ làm
+## toé lửa, kêu "keng", hộp rung và loé sáng một nhịp.
 
 const DEBRIS_SOUND := preload("res://assets/sounds/freesound_community-poof-80161.mp3")
 # File nguồn có khoảng nửa giây yên lặng ở đầu, bỏ qua để tiếng vỡ khớp cú chém.
@@ -28,11 +31,20 @@ const PLAYER_LAYER := 2
 # Khoảng hở giữa đáy hộp và đầu nhân vật khi hộp đè lên. Phải lớn hơn
 # safe_margin của nhân vật (0.08) để nhân vật đi ngang không bị hộp cản.
 const PLAYER_GAP := 0.5
+const STEEL_HIT_EFFECT := preload("res://nodes/effects/steel_hit_effect.tscn")
+# Hộp rung bao nhiêu px và trong bao lâu khi bị chém trúng (hộp armored).
+const HIT_SHAKE_AMOUNT := 2.0
+const HIT_SHAKE_DURATION := 0.18
+# Độ loé sáng của hộp lúc bị chém (nhân vào màu sprite).
+const HIT_FLASH_BRIGHTNESS := 2.2
+const HIT_FLASH_DURATION := 0.14
 
 ## Tốc độ hộp trượt ngang lúc bị đẩy.
 @export var push_speed := 120.0
 ## Bật lên thì nhân vật chém vỡ được hộp (hộp gỗ).
 @export var breakable := false
+## Bật lên cho hộp sắt: chém trúng chỉ toé lửa, kêu "keng" chứ không vỡ.
+@export var armored := false
 ## Giữ hộp đứng yên khi đang được dây treo; bỏ giữ thì hộp rơi theo trọng lực.
 @export var suspended := false
 
@@ -48,6 +60,7 @@ var _push_direction := 0.0
 var _is_broken := false
 # Shape query dùng để dò nhân vật bên dưới, tạo một lần rồi dùng lại.
 var _player_query: PhysicsShapeQueryParameters2D
+var _hit_tween: Tween
 
 
 func _ready() -> void:
@@ -59,6 +72,11 @@ func _ready() -> void:
 		# Đứng trên layer 3 thì đòn cận chiến và mũi tên mới quét trúng hộp.
 		set_collision_layer_value(HITTABLE_LAYER, true)
 		add_to_group(&"breakable")
+	elif armored:
+		# Cũng đứng trên layer 3 để đòn chém quét trúng, nhưng vào nhóm armored
+		# nên chỉ toé lửa chứ không vỡ.
+		set_collision_layer_value(HITTABLE_LAYER, true)
+		add_to_group(&"armored")
 
 	if fire_sensor:
 		fire_sensor.area_entered.connect(_on_fire_sensor_area_entered)
@@ -166,6 +184,60 @@ func break_apart() -> void:
 	else:
 		await _play_debris()
 	queue_free()
+
+
+## Đòn chém hoặc mũi tên trúng hộp sắt. from_position là vị trí người chém
+## (hoặc điểm trúng tên): tia lửa toé ra ở mặt hộp gần phía đó nhất và văng
+## ngược về hướng ấy. Hộp không hề hấn gì, chỉ rung và loé sáng.
+func deflect_hit(from_position: Vector2) -> void:
+	if _is_broken:
+		return
+
+	var half := _half_size()
+	var local := to_local(from_position)
+	# Điểm trên viền hộp gần người chém nhất. Người chém ở trong hộp (đòn chém
+	# trùm lên hộp) thì đẩy ra mặt bên phía họ đứng.
+	var contact := Vector2(clampf(local.x, -half.x, half.x), clampf(local.y, -half.y, half.y))
+	if absf(local.x) <= half.x and absf(local.y) <= half.y:
+		contact.x = half.x * (signf(local.x) if local.x != 0.0 else 1.0)
+	var outward := local - contact
+	if outward.length_squared() < 0.01:
+		outward = Vector2(signf(contact.x), 0.0)
+
+	var effect: Node2D = STEEL_HIT_EFFECT.instantiate()
+	effect.set("spray_direction", outward.normalized())
+	var host: Node = get_tree().current_scene if get_tree().current_scene else get_parent()
+	host.add_child(effect)
+	effect.global_position = to_global(contact)
+
+	_play_hit_feedback(-signf(outward.x) if outward.x != 0.0 else 1.0)
+
+
+func _half_size() -> Vector2:
+	var rect := collision_shape.shape as RectangleShape2D
+	if rect:
+		return rect.size * 0.5
+	return sprite.texture.get_size() * 0.5
+
+
+## Hộp giật nhẹ theo hướng bị chém rồi rung tắt dần, kèm loé sáng.
+func _play_hit_feedback(push_sign: float) -> void:
+	if _hit_tween and _hit_tween.is_valid():
+		_hit_tween.kill()
+	sprite.position = Vector2.ZERO
+	var bright := Color.WHITE * HIT_FLASH_BRIGHTNESS
+	bright.a = 1.0
+	sprite.self_modulate = bright
+
+	_hit_tween = create_tween().set_parallel()
+	_hit_tween.tween_property(sprite, "self_modulate", Color.WHITE, HIT_FLASH_DURATION)
+	var steps := 4
+	var step_time := HIT_SHAKE_DURATION / (steps + 1)
+	for i in steps:
+		var amount := HIT_SHAKE_AMOUNT * (1.0 - float(i) / steps)
+		var side := push_sign if i % 2 == 0 else -push_sign
+		_hit_tween.tween_property(sprite, "position", Vector2(side * amount, 0.0), step_time).set_delay(step_time * i)
+	_hit_tween.tween_property(sprite, "position", Vector2.ZERO, step_time).set_delay(step_time * steps)
 
 
 func _play_break_sound() -> void:
