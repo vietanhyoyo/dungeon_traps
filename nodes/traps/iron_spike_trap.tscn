@@ -51,7 +51,7 @@ animations = [{
 size = Vector2(12, 12)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_trigger"]
-size = Vector2(96, 68.536835)
+size = Vector2(96, 57.393654)
 
 [node name="IronSpikeTrap" type="Area2D" unique_id=87185878]
 collision_mask = 2
@@ -75,8 +75,8 @@ monitorable = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="TriggerArea" unique_id=1844080565]
 visible = false
-position = Vector2(0, -17.75153)
-scale = Vector2(1.83, 1.481)
+position = Vector2(0, -9.500004)
+scale = Vector2(1.01, 1.481)
 shape = SubResource("RectangleShape2D_trigger")
 
 [node name="AppearSound" type="AudioStreamPlayer2D" parent="." unique_id=409872174]
