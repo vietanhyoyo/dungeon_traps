@@ -40,6 +40,7 @@
 [ext_resource type="PackedScene" path="res://nodes/items/treasure_chest.tscn" id="41_treasure_chest"]
 [ext_resource type="PackedScene" path="res://nodes/ui/key_hud.tscn" id="42_key_hud"]
 [ext_resource type="PackedScene" path="res://nodes/traps/asura_chain_barrier.tscn" id="43_chain_barrier"]
+[ext_resource type="PackedScene" uid="uid://bmrnwdiuxbwqq" path="res://nodes/traps/resonant_crystal.tscn" id="44_resonant_crystal"]
 [ext_resource type="Texture2D" uid="uid://bdf5mkngf61vt" path="res://assets/sprites/tilemapbackground3.png" id="tilemap_background_3"]
 
 [sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_8pcmo"]
@@ -236,7 +237,7 @@ centered = false
 script = ExtResource("21_background_fit")
 
 [node name="Asura" parent="." unique_id=1809393430 instance=ExtResource("1_asura")]
-position = Vector2(256, 504)
+position = Vector2(1049, 721)
 
 [node name="Camera2D" parent="Asura" unique_id=1065377516 instance=ExtResource("2_camera")]
 limit_left = 0
@@ -285,6 +286,9 @@ position = Vector2(1228, 568)
 [node name="decor-crystal2" parent="DecorList" unique_id=1827156515 instance=ExtResource("15_asa7y")]
 position = Vector2(3373, 1432)
 
+[node name="decor-crystal4" parent="DecorList" unique_id=486973033 instance=ExtResource("15_asa7y")]
+position = Vector2(3333, 1432)
+
 [node name="decor-crystal3" parent="DecorList" unique_id=1463001859 instance=ExtResource("15_asa7y")]
 position = Vector2(3163, 1592)
 
@@ -294,18 +298,12 @@ position = Vector2(419, 1368)
 [node name="decor-big-crystal3" parent="DecorList" unique_id=1718436550 instance=ExtResource("38_big_crystal")]
 position = Vector2(2165, 1464)
 
-[node name="decor-big-crystal4" parent="DecorList" unique_id=174077944 instance=ExtResource("38_big_crystal")]
-position = Vector2(2292, 1464)
-
-[node name="decor-big-crystal5" parent="DecorList" unique_id=1984919894 instance=ExtResource("38_big_crystal")]
-position = Vector2(2370, 1464)
+[node name="decor-big-crystal4" parent="DecorList" unique_id=2095632924 instance=ExtResource("38_big_crystal")]
+position = Vector2(2281, 1464)
 
 [node name="decor-big-crystal8" parent="DecorList" unique_id=1904975739 instance=ExtResource("38_big_crystal")]
 position = Vector2(3737, 1176)
 key_id = "crystal_key"
-
-[node name="decor-big-crystal9" parent="DecorList" unique_id=1432977215 instance=ExtResource("38_big_crystal")]
-position = Vector2(4324, 1400)
 
 [node name="decor-big-crystal6" parent="DecorList" unique_id=383999598 instance=ExtResource("38_big_crystal")]
 position = Vector2(1986, 1592)
@@ -315,6 +313,26 @@ position = Vector2(1721, 1624)
 
 [node name="decor-big-crystal2" parent="DecorList" unique_id=2022644179 instance=ExtResource("38_big_crystal")]
 position = Vector2(607, 1400)
+
+[node name="ResonantCrystalList" type="Node2D" parent="." unique_id=915027346]
+
+[node name="ResonantCrystal" parent="ResonantCrystalList" unique_id=174077944 instance=ExtResource("44_resonant_crystal")]
+position = Vector2(1469, 856)
+
+[node name="ResonantCrystal2" parent="ResonantCrystalList" unique_id=104171848 instance=ExtResource("44_resonant_crystal")]
+position = Vector2(1214, 856)
+
+[node name="ResonantCrystal6" parent="ResonantCrystalList" unique_id=665215753 instance=ExtResource("44_resonant_crystal")]
+position = Vector2(3299, 1208)
+
+[node name="ResonantCrystal4" parent="ResonantCrystalList" unique_id=583024345 instance=ExtResource("44_resonant_crystal")]
+position = Vector2(660, 1144)
+
+[node name="ResonantCrystal5" parent="ResonantCrystalList" unique_id=1489247352 instance=ExtResource("44_resonant_crystal")]
+position = Vector2(290, 1368)
+
+[node name="ResonantCrystal3" parent="ResonantCrystalList" unique_id=1432977215 instance=ExtResource("44_resonant_crystal")]
+position = Vector2(4324, 1400)
 
 [node name="Door" parent="." unique_id=701868363 instance=ExtResource("5_door")]
 position = Vector2(3120, 784)

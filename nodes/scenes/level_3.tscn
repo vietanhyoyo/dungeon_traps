@@ -3,9 +3,9 @@
 [ext_resource type="PackedScene" uid="uid://cwgqa60xyqnyj" path="res://nodes/characters/asura.tscn" id="1_player"]
 [ext_resource type="PackedScene" uid="uid://deqd3mnvbeh2d" path="res://nodes/camera.tscn" id="2_camera"]
 [ext_resource type="PackedScene" uid="uid://c4jvx4glbgl2" path="res://nodes/door.tscn" id="3_door"]
-[ext_resource type="PackedScene" path="res://nodes/tile_map_32.tscn" id="3_yinkl"]
+[ext_resource type="PackedScene" uid="uid://b3smmvaulqe1" path="res://nodes/tile_map_32.tscn" id="3_yinkl"]
 [ext_resource type="Texture2D" uid="uid://bcxnn1f6qiuev" path="res://assets/sprites/mapp32.png" id="4_8ytc0"]
-[ext_resource type="PackedScene" path="res://nodes/torch.tscn" id="4_torch"]
+[ext_resource type="PackedScene" uid="uid://bx16n4demckja" path="res://nodes/torch.tscn" id="4_torch"]
 [ext_resource type="PackedScene" uid="uid://dscr153320p4r" path="res://nodes/traps/fire_trap.tscn" id="5_fire"]
 [ext_resource type="Texture2D" uid="uid://d28tluf6jm21n" path="res://assets/sprites/backgrounds/background5.png" id="6_coome"]
 [ext_resource type="PackedScene" uid="uid://ddq2qqo23k2o0" path="res://nodes/traps/thorn.tscn" id="6_thorn"]
@@ -20,14 +20,14 @@
 [ext_resource type="PackedScene" uid="uid://cewy0sh64816q" path="res://nodes/traps/bow_trap.tscn" id="21_bow_trap"]
 [ext_resource type="PackedScene" path="res://nodes/decor/decor-skull.tscn" id="21_omsdy"]
 [ext_resource type="PackedScene" path="res://nodes/decor/decor-grass.tscn" id="22_hqtwb"]
-[ext_resource type="PackedScene" path="res://nodes/decor/decor-buried-skull.tscn" id="decor_buried_skull"]
-[ext_resource type="PackedScene" path="res://nodes/decor/decor-slate.tscn" id="decor_slate"]
-[ext_resource type="PackedScene" path="res://nodes/decor/decor-planted-sword.tscn" id="decor_planted_sword"]
 [ext_resource type="PackedScene" path="res://nodes/platforms/pushable_steel_crate.tscn" id="22_steel_crate"]
 [ext_resource type="PackedScene" uid="uid://dhhgace1srtk8" path="res://nodes/traps/iron_spike_trap.tscn" id="23_hqtwb"]
 [ext_resource type="PackedScene" path="res://nodes/platforms/pushable_wooden_crate.tscn" id="23_wooden_crate"]
 [ext_resource type="PackedScene" uid="uid://bmuubi5ljubla" path="res://nodes/decor/decor-crystal.tscn" id="24_2me4h"]
 [ext_resource type="PackedScene" path="res://nodes/traps/arrow_rain_trap.tscn" id="26_u05l7"]
+[ext_resource type="PackedScene" path="res://nodes/decor/decor-buried-skull.tscn" id="decor_buried_skull"]
+[ext_resource type="PackedScene" path="res://nodes/decor/decor-planted-sword.tscn" id="decor_planted_sword"]
+[ext_resource type="PackedScene" path="res://nodes/decor/decor-slate.tscn" id="decor_slate"]
 [ext_resource type="Script" uid="uid://b0wfmn0iuxfrh" path="res://scripts/level_6_controller.gd" id="party_controller"]
 
 [sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_8pcmo"]
@@ -899,6 +899,18 @@ position = Vector2(750, -49)
 [node name="decor-crystal" parent="DecorList" unique_id=75472877 instance=ExtResource("24_2me4h")]
 position = Vector2(296, -104)
 
+[node name="decor-crystal7" parent="DecorList" unique_id=901177065 instance=ExtResource("24_2me4h")]
+position = Vector2(140, -72)
+
+[node name="decor-crystal8" parent="DecorList" unique_id=1650331633 instance=ExtResource("24_2me4h")]
+position = Vector2(1558, -104)
+
+[node name="decor-crystal9" parent="DecorList" unique_id=1076467086 instance=ExtResource("24_2me4h")]
+position = Vector2(2199, 152)
+
+[node name="decor-crystal10" parent="DecorList" unique_id=470769938 instance=ExtResource("24_2me4h")]
+position = Vector2(3525, -199)
+
 [node name="decor-crystal2" parent="DecorList" unique_id=482161578 instance=ExtResource("24_2me4h")]
 position = Vector2(889, -40)
 
@@ -914,45 +926,45 @@ position = Vector2(3754, -200)
 [node name="decor-crystal6" parent="DecorList" unique_id=1179110184 instance=ExtResource("24_2me4h")]
 position = Vector2(5470, -424)
 
-[node name="decor-buried-skull" parent="DecorList" instance=ExtResource("decor_buried_skull")]
+[node name="decor-buried-skull" parent="DecorList" unique_id=288021407 instance=ExtResource("decor_buried_skull")]
 position = Vector2(404, -80)
 
-[node name="decor-buried-skull2" parent="DecorList" instance=ExtResource("decor_buried_skull")]
+[node name="decor-buried-skull2" parent="DecorList" unique_id=726446369 instance=ExtResource("decor_buried_skull")]
 position = Vector2(1936, 144)
 flip_h = true
 
-[node name="decor-buried-skull3" parent="DecorList" instance=ExtResource("decor_buried_skull")]
+[node name="decor-buried-skull3" parent="DecorList" unique_id=936919448 instance=ExtResource("decor_buried_skull")]
 position = Vector2(4432, -272)
 
-[node name="decor-buried-skull4" parent="DecorList" instance=ExtResource("decor_buried_skull")]
+[node name="decor-buried-skull4" parent="DecorList" unique_id=2108890613 instance=ExtResource("decor_buried_skull")]
 position = Vector2(6624, -368)
 flip_h = true
 
-[node name="decor-slate" parent="DecorList" instance=ExtResource("decor_slate")]
+[node name="decor-slate" parent="DecorList" unique_id=1717638525 instance=ExtResource("decor_slate")]
 position = Vector2(679, -48)
 
-[node name="decor-slate2" parent="DecorList" instance=ExtResource("decor_slate")]
+[node name="decor-slate2" parent="DecorList" unique_id=1159652233 instance=ExtResource("decor_slate")]
 position = Vector2(3104, 80)
 flip_h = true
 
-[node name="decor-slate3" parent="DecorList" instance=ExtResource("decor_slate")]
+[node name="decor-slate3" parent="DecorList" unique_id=1678132083 instance=ExtResource("decor_slate")]
 position = Vector2(5192, -336)
 
-[node name="decor-slate4" parent="DecorList" instance=ExtResource("decor_slate")]
+[node name="decor-slate4" parent="DecorList" unique_id=1971133654 instance=ExtResource("decor_slate")]
 position = Vector2(7488, -656)
 flip_h = true
 
-[node name="decor-planted-sword" parent="DecorList" instance=ExtResource("decor_planted_sword")]
+[node name="decor-planted-sword" parent="DecorList" unique_id=1209317054 instance=ExtResource("decor_planted_sword")]
 position = Vector2(1392, -48)
 
-[node name="decor-planted-sword2" parent="DecorList" instance=ExtResource("decor_planted_sword")]
+[node name="decor-planted-sword2" parent="DecorList" unique_id=1897025744 instance=ExtResource("decor_planted_sword")]
 position = Vector2(3584, -208)
 flip_h = true
 
-[node name="decor-planted-sword3" parent="DecorList" instance=ExtResource("decor_planted_sword")]
+[node name="decor-planted-sword3" parent="DecorList" unique_id=153903444 instance=ExtResource("decor_planted_sword")]
 position = Vector2(5808, -400)
 
-[node name="decor-planted-sword4" parent="DecorList" instance=ExtResource("decor_planted_sword")]
+[node name="decor-planted-sword4" parent="DecorList" unique_id=1299948382 instance=ExtResource("decor_planted_sword")]
 position = Vector2(7896, -656)
 flip_h = true
 

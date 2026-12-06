@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://od5rwm1y0ncd"]
 
 [ext_resource type="PackedScene" uid="uid://cwgqa60xyqnyj" path="res://nodes/characters/asura.tscn" id="1_asura"]
-[ext_resource type="PackedScene" path="res://nodes/tile_map_32.tscn" id="2_aro87"]
+[ext_resource type="PackedScene" uid="uid://b3smmvaulqe1" path="res://nodes/tile_map_32.tscn" id="2_aro87"]
 [ext_resource type="PackedScene" uid="uid://deqd3mnvbeh2d" path="res://nodes/camera.tscn" id="2_camera"]
 [ext_resource type="Texture2D" uid="uid://bcxnn1f6qiuev" path="res://assets/sprites/mapp32.png" id="3_od8sf"]
 [ext_resource type="Script" uid="uid://b0wfmn0iuxfrh" path="res://scripts/level_6_controller.gd" id="4_party_controller"]
@@ -29,16 +29,17 @@
 [ext_resource type="PackedScene" uid="uid://dscr153320p4r" path="res://nodes/traps/fire_trap.tscn" id="27_mslwh"]
 [ext_resource type="PackedScene" uid="uid://cpmbitmavgkhg" path="res://nodes/enemies/spitter_slime.tscn" id="27_spitter_slime"]
 [ext_resource type="PackedScene" uid="uid://ddq2qqo23k2o0" path="res://nodes/traps/thorn.tscn" id="28_h833d"]
-[ext_resource type="PackedScene" path="res://nodes/enemies/slime_thorn.tscn" id="29_gnml5"]
+[ext_resource type="PackedScene" uid="uid://d00hdc0nykp3t" path="res://nodes/enemies/slime_thorn.tscn" id="29_gnml5"]
 [ext_resource type="PackedScene" uid="uid://ccnlpdr5ab8c5" path="res://nodes/traps/spike_pit_trap.tscn" id="30_spike_pit"]
 [ext_resource type="PackedScene" uid="uid://cexdosup8j5bc" path="res://nodes/enemies/slime_gunner.tscn" id="31_od8sf"]
 [ext_resource type="PackedScene" path="res://nodes/platforms/pushable_steel_crate.tscn" id="32_qthpr"]
 [ext_resource type="PackedScene" path="res://nodes/platforms/pushable_wooden_crate.tscn" id="33_js3qf"]
-[ext_resource type="PackedScene" path="res://nodes/torch.tscn" id="36_ivi6q"]
+[ext_resource type="PackedScene" uid="uid://bx16n4demckja" path="res://nodes/torch.tscn" id="36_ivi6q"]
 [ext_resource type="PackedScene" uid="uid://dhhgace1srtk8" path="res://nodes/traps/iron_spike_trap.tscn" id="36_w4rxv"]
 [ext_resource type="PackedScene" uid="uid://114vfv2uvqgq" path="res://nodes/enemies/devi_slime.tscn" id="37_w4rxv"]
 [ext_resource type="PackedScene" uid="uid://toe3x6ld2pdi" path="res://nodes/traps/devi_slime_tentacle.tscn" id="38_tentacle"]
 [ext_resource type="PackedScene" path="res://nodes/traps/arrow_rain_trap.tscn" id="40_b6xix"]
+[ext_resource type="PackedScene" uid="uid://bmrnwdiuxbwqq" path="res://nodes/traps/resonant_crystal.tscn" id="41_ka84b"]
 [ext_resource type="Texture2D" uid="uid://bdf5mkngf61vt" path="res://assets/sprites/tilemapbackground3.png" id="tilemap_background_3"]
 
 [sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_8pcmo"]
@@ -261,7 +262,7 @@ centered = false
 script = ExtResource("21_background_fit")
 
 [node name="Asura" parent="." unique_id=1809393430 instance=ExtResource("1_asura")]
-position = Vector2(253, 732)
+position = Vector2(4020, 1088)
 
 [node name="Camera2D" parent="Asura" unique_id=1065377516 instance=ExtResource("2_camera")]
 limit_left = 0
@@ -673,3 +674,20 @@ position = Vector2(4814, 1901)
 
 [node name="ArrowRainTrap2" parent="ArrowRainTrapList" unique_id=1397214736 instance=ExtResource("40_b6xix")]
 position = Vector2(3800, 1477)
+
+[node name="ResonantCrystalList" type="Node2D" parent="." unique_id=1607903893]
+
+[node name="ResonantCrystal" parent="ResonantCrystalList" unique_id=104171848 instance=ExtResource("41_ka84b")]
+position = Vector2(2008, 536)
+
+[node name="ResonantCrystal4" parent="ResonantCrystalList" unique_id=101292385 instance=ExtResource("41_ka84b")]
+position = Vector2(4364, 1208)
+
+[node name="ResonantCrystal5" parent="ResonantCrystalList" unique_id=1905323251 instance=ExtResource("41_ka84b")]
+position = Vector2(5858, 1368)
+
+[node name="ResonantCrystal3" parent="ResonantCrystalList" unique_id=435330478 instance=ExtResource("41_ka84b")]
+position = Vector2(2447, 760)
+
+[node name="ResonantCrystal2" parent="ResonantCrystalList" unique_id=1407745520 instance=ExtResource("41_ka84b")]
+position = Vector2(1818, 632)

@@ -3,8 +3,8 @@
 [ext_resource type="Texture2D" uid="uid://d28tluf6jm21n" path="res://assets/sprites/backgrounds/background5.png" id="2_8pcmo"]
 [ext_resource type="PackedScene" uid="uid://cwgqa60xyqnyj" path="res://nodes/characters/asura.tscn" id="2_flbgy"]
 [ext_resource type="PackedScene" uid="uid://c4jvx4glbgl2" path="res://nodes/door.tscn" id="3_8pcmo"]
-[ext_resource type="PackedScene" path="res://nodes/tile_map_32.tscn" id="3_m4axl"]
-[ext_resource type="PackedScene" path="res://nodes/torch.tscn" id="5_jsomn"]
+[ext_resource type="PackedScene" uid="uid://b3smmvaulqe1" path="res://nodes/tile_map_32.tscn" id="3_m4axl"]
+[ext_resource type="PackedScene" uid="uid://bx16n4demckja" path="res://nodes/torch.tscn" id="5_jsomn"]
 [ext_resource type="PackedScene" uid="uid://ddq2qqo23k2o0" path="res://nodes/traps/thorn.tscn" id="7_thorn"]
 [ext_resource type="PackedScene" uid="uid://deqd3mnvbeh2d" path="res://nodes/camera.tscn" id="8_camera"]
 [ext_resource type="PackedScene" uid="uid://cg8mbcubeyje8" path="res://nodes/items/star.tscn" id="10_akfln"]
@@ -211,6 +211,9 @@ position = Vector2(304, -8)
 
 [node name="decor-crystal3" parent="DecorList" unique_id=1233647825 instance=ExtResource("decor_crystal")]
 position = Vector2(625, -72)
+
+[node name="decor-crystal4" parent="DecorList" unique_id=901177065 instance=ExtResource("decor_crystal")]
+position = Vector2(873, -8)
 
 [node name="Star" parent="." unique_id=669165112 instance=ExtResource("10_akfln")]
 position = Vector2(39, -348)

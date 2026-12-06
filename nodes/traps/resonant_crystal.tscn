@@ -1,0 +1,24 @@
+[gd_scene format=3 uid="uid://bmrnwdiuxbwqq"]
+
+[ext_resource type="PackedScene" uid="uid://bmuubi5ljubla" path="res://nodes/decor/decor-crystal.tscn" id="1_crystal"]
+[ext_resource type="Script" uid="uid://idm2t5py4ccn" path="res://scripts/resonant_crystal.gd" id="2_script"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_resonance"]
+size = Vector2(28, 30)
+
+[node name="ResonantCrystal" unique_id=104171848 instance=ExtResource("1_crystal")]
+script = ExtResource("2_script")
+charge_time = 1.1
+cooldown_time = 1.6
+fuse_time = 0.3
+struck_fuse_time = 0.45
+shard_speed = 430.0
+shard_range = 210.0
+
+[node name="ResonanceSensor" type="Area2D" parent="." index="4" unique_id=1869189114]
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ResonanceSensor" index="0" unique_id=576071307]
+position = Vector2(0, -6)
+shape = SubResource("RectangleShape2D_resonance")

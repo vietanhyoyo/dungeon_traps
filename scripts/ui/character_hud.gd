@@ -13,9 +13,18 @@ const IDLE_FRAME: StyleBox = preload("res://nodes/ui/styles/frame_stone.tres")
 @onready var serelyn_countdown: Label = $Portraits/SerelynCard/Portrait/CooldownBadge/Countdown
 
 
+func _ready() -> void:
+	# Ẩn Serelyn ngay từ đầu nếu player chưa có cô ấy, tránh card nháy lên
+	# trong frame trước khi controller của màn gọi set_state().
+	serelyn_card.visible = GameState.has_party_member("serelyn")
+
+
 func set_state(controlling_serelyn: bool, can_switch: bool) -> void:
 	_set_card(asura_card, not controlling_serelyn, true)
 	_set_card(serelyn_card, controlling_serelyn, can_switch)
+	# Chưa có Serelyn (chưa gia nhập đội / chưa nói chuyện xong ở Level 6)
+	# thì không hiện cô ấy trên thanh nhân vật.
+	serelyn_card.visible = controlling_serelyn or can_switch
 
 
 func set_switch_cooldown(controlling_serelyn: bool, seconds_remaining: float) -> void:

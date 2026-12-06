@@ -3,7 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://cwgqa60xyqnyj" path="res://nodes/characters/asura.tscn" id="1_dxylt"]
 [ext_resource type="PackedScene" uid="uid://deqd3mnvbeh2d" path="res://nodes/camera.tscn" id="2_aixuq"]
 [ext_resource type="PackedScene" uid="uid://cd230y5iqj4bd" path="res://nodes/save_point.tscn" id="3_7imj7"]
-[ext_resource type="PackedScene" path="res://nodes/tile_map_32.tscn" id="4_lj6jb"]
+[ext_resource type="PackedScene" uid="uid://b3smmvaulqe1" path="res://nodes/tile_map_32.tscn" id="4_lj6jb"]
 [ext_resource type="Texture2D" uid="uid://bcxnn1f6qiuev" path="res://assets/sprites/mapp32.png" id="5_fo1y2"]
 [ext_resource type="PackedScene" uid="uid://bx16n4demckja" path="res://nodes/torch.tscn" id="6_ouagl"]
 [ext_resource type="Texture2D" uid="uid://d28tluf6jm21n" path="res://assets/sprites/backgrounds/background5.png" id="7_gnkbd"]
@@ -852,6 +852,12 @@ position = Vector2(782, -128)
 
 [node name="decor-crystal" parent="DecorList" unique_id=1691248167 instance=ExtResource("25_ghiv5")]
 position = Vector2(767, -8)
+
+[node name="decor-crystal5" parent="DecorList" unique_id=901177065 instance=ExtResource("25_ghiv5")]
+position = Vector2(978, -647)
+
+[node name="decor-crystal6" parent="DecorList" unique_id=552547088 instance=ExtResource("25_ghiv5")]
+position = Vector2(862, -712)
 
 [node name="decor-crystal2" parent="DecorList" unique_id=1778227080 instance=ExtResource("25_ghiv5")]
 position = Vector2(2770, -296)

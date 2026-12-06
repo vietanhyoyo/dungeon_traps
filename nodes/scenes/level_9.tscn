@@ -39,6 +39,7 @@
 [ext_resource type="PackedScene" uid="uid://cewy0sh64816q" path="res://nodes/traps/bow_trap.tscn" id="39_psyix"]
 [ext_resource type="PackedScene" uid="uid://ccnlpdr5ab8c5" path="res://nodes/traps/spike_pit_trap.tscn" id="40_5ryy6"]
 [ext_resource type="PackedScene" path="res://nodes/traps/asura_chain_barrier.tscn" id="41_twvp6"]
+[ext_resource type="PackedScene" uid="uid://bmrnwdiuxbwqq" path="res://nodes/traps/resonant_crystal.tscn" id="42_ehpm4"]
 [ext_resource type="PackedScene" path="res://nodes/ui/key_hud.tscn" id="42_key_hud"]
 [ext_resource type="Texture2D" uid="uid://bdf5mkngf61vt" path="res://assets/sprites/tilemapbackground3.png" id="tilemap_background_3"]
 
@@ -984,6 +985,11 @@ length = 172.0
 [node name="AsuraChainBarrier2" parent="ChainBarrierList" unique_id=89079803 instance=ExtResource("41_twvp6")]
 position = Vector2(3782, 1144)
 length = 143.0
+
+[node name="ResonantCrystalList" type="Node2D" parent="." unique_id=5022253]
+
+[node name="ResonantCrystal" parent="ResonantCrystalList" unique_id=104171848 instance=ExtResource("42_ehpm4")]
+position = Vector2(2055, 1368)
 
 [editable path="IronSpikeList/IronSpikeTrap33"]
 [editable path="IronSpikeList/IronSpikeTrap34"]
