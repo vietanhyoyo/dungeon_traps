@@ -74,7 +74,7 @@ Controller của màn:
 | Màn | Script | Gắn ở |
 | --- | --- | --- |
 | `level_1` … `level_5` | `scripts/level_6_controller.gd` | Node con `PartyController` |
-| `level_6` … `level_9` | `scripts/level_6_controller.gd` | Node gốc |
+| `level_6` … `level_10` | `scripts/level_6_controller.gd` | Node gốc |
 | `level_4` | `scripts/chest_ambush_controller.gd` | Node gốc (đàn dơi phục kích, xem mục Level 4 Bat Ambush) |
 
 Tên `level_6_controller.gd` là lịch sử: script này giờ là controller đội hình dùng chung cho mọi màn (Serelyn, chuyển nhân vật, camera, `CharacterHUD`). Nó tự nhận ra mình gắn ở gốc hay ở node con qua việc có tìm thấy `Asura` cạnh mình hay không.
@@ -266,7 +266,8 @@ Hitbox là `CircleShape2D` bán kính 26 trong khi gai vươn tới 30px, tức 
 | `level_6` | `rock_door.tscn`, `required_key_id = "crystal_key"` | `level_7` |
 | `level_7` | `door.tscn` | `level_8` |
 | `level_8` | `rock_door.tscn`, `required_key_id = "crystal_key"` | `level_9` |
-| `level_9` | `rock_door.tscn`, `required_key_id = "crystal_key"` | (trống: màn cuối) |
+| `level_9` | `rock_door.tscn`, `required_key_id = "crystal_key"` | `level_10` |
+| `level_10` | `rock_door.tscn`, `required_key_id = "crystal_key"` | `level_11` |
 
 An empty `next_scene_path` means the door does not change scenes.
 

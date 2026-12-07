@@ -255,6 +255,7 @@ position = Vector2(4925, 640)
 
 [node name="Door" parent="." unique_id=110239987 instance=ExtResource("5_door")]
 position = Vector2(6064, 1296)
+next_scene_path = "res://nodes/scenes/level_10.tscn"
 required_key_id = "crystal_key"
 
 [node name="StarHUD" parent="." unique_id=238259004 instance=ExtResource("6_star_hud")]
