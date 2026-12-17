@@ -237,7 +237,7 @@ centered = false
 script = ExtResource("21_background_fit")
 
 [node name="Asura" parent="." unique_id=1938681555 instance=ExtResource("1_asura")]
-position = Vector2(5272, 925)
+position = Vector2(5273, 926)
 
 [node name="Camera2D" parent="Asura" unique_id=581761320 instance=ExtResource("2_camera")]
 limit_left = 0
