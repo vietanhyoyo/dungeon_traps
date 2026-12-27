@@ -102,6 +102,9 @@ var is_controlled := false
 var _preserving_transform_momentum := false
 var is_dead := false
 var is_hurt := false
+## Khung bất tử sau khi trúng đòn mà còn máu (xem GameState.player_health).
+var hit_invulnerable_until_msec := 0
+var _hit_blink_tween: Tween
 var is_sliding := false
 var air_slide_used := false
 var is_attacking := false
@@ -796,7 +799,7 @@ func spawn_landing_dust() -> void:
 
 
 func take_hit() -> void:
-	if is_hurt or is_dead:
+	if is_hurt or is_dead or is_hit_invulnerable():
 		return
 
 	is_attacking = false
@@ -815,6 +818,35 @@ func take_hit() -> void:
 		sprite.play(&"hust")
 
 	await get_tree().create_timer(HURT_DURATION).timeout
+
+
+## Còn máu sau khi trúng đòn (GameState gọi): điều khiển lại được, bất tử
+## `invulnerable_time` giây và nhấp nháy để người chơi biết.
+func recover_from_hit(invulnerable_time: float) -> void:
+	if is_dead:
+		return
+	hit_invulnerable_until_msec = Time.get_ticks_msec() + int(invulnerable_time * 1000.0)
+	is_hurt = false
+	set_controlled(true)
+	var facing := -1.0 if sprite.flip_h else 1.0
+	velocity = Vector2(-facing * 120.0, -220.0)
+	sprite.play(&"idle")
+	if _hit_blink_tween:
+		_hit_blink_tween.kill()
+	var blinks := maxi(int(invulnerable_time / 0.12), 1)
+	_hit_blink_tween = create_tween().set_loops(blinks)
+	_hit_blink_tween.tween_property(sprite, "modulate:a", 0.25, 0.06)
+	_hit_blink_tween.tween_property(sprite, "modulate:a", 1.0, 0.06)
+	_hit_blink_tween.finished.connect(func() -> void: sprite.modulate.a = 1.0)
+
+
+func is_hit_invulnerable() -> bool:
+	return not is_dead and Time.get_ticks_msec() < hit_invulnerable_until_msec
+
+
+## Hazard bỏ qua va chạm trong khung bất tử sau khi trúng đòn.
+func is_invulnerable() -> bool:
+	return is_hit_invulnerable()
 
 
 func die() -> void:

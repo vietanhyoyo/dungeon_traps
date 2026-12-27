@@ -41,6 +41,8 @@
 [ext_resource type="PackedScene" path="res://nodes/ui/key_hud.tscn" id="42_key_hud"]
 [ext_resource type="PackedScene" path="res://nodes/enemies/king_slime.tscn" id="50_king_slime"]
 [ext_resource type="Script" uid="uid://ytohll3sn5qd" path="res://scripts/king_slime_arena.gd" id="51_king_arena"]
+[ext_resource type="PackedScene" path="res://nodes/items/royal_heart.tscn" id="52_royal_heart"]
+[ext_resource type="PackedScene" path="res://nodes/ui/player_health_hud.tscn" id="53_player_health_hud"]
 [ext_resource type="Texture2D" uid="uid://bdf5mkngf61vt" path="res://assets/sprites/tilemapbackground3.png" id="tilemap_background_3"]
 
 [sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_8pcmo"]
@@ -237,7 +239,7 @@ centered = false
 script = ExtResource("21_background_fit")
 
 [node name="Asura" parent="." unique_id=1938681555 instance=ExtResource("1_asura")]
-position = Vector2(5273, 926)
+position = Vector2(4785, 1105)
 
 [node name="Camera2D" parent="Asura" unique_id=581761320 instance=ExtResource("2_camera")]
 limit_left = 0
@@ -635,3 +637,8 @@ camera_limit_left = 5120
 
 [node name="KingSlime" parent="." unique_id=1171811769 instance=ExtResource("50_king_slime")]
 position = Vector2(5760, 1184)
+
+[node name="RoyalHeart" parent="." instance=ExtResource("52_royal_heart")]
+position = Vector2(4976, 1160)
+
+[node name="PlayerHealthHUD" parent="." instance=ExtResource("53_player_health_hud")]

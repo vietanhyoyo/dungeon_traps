@@ -87,6 +87,9 @@ var attack_invulnerable_until_msec = 0
 var attack_invulnerable_ready_msec = 0
 var is_sliding = false
 var is_hurt = false
+## Khung bất tử sau khi trúng đòn mà còn máu (xem GameState.player_health).
+var hit_invulnerable_until_msec := 0
+var _hit_blink_tween: Tween
 var is_dead = false
 var movement_locked = false
 var is_controlled := true
@@ -725,6 +728,8 @@ func grant_attack_invulnerability() -> void:
 
 ## Đang trong khung bất tử đầu đòn đánh thì hazard bỏ qua sát thương.
 func is_invulnerable() -> bool:
+	if is_hit_invulnerable():
+		return true
 	return not is_dead and not is_hurt \
 		and Time.get_ticks_msec() < attack_invulnerable_until_msec
 
@@ -732,7 +737,7 @@ func is_invulnerable() -> bool:
 # Player trúng đòn (slime, bẫy...): khoá điều khiển và giữ animation "hust"
 # một nhịp ngắn trước khi hazard xử lý tiếp (thường là game over).
 func take_hit() -> void:
-	if is_dead or is_hurt:
+	if is_dead or is_hurt or is_hit_invulnerable():
 		return
 
 	attack_invulnerable_until_msec = 0
@@ -752,6 +757,30 @@ func take_hit() -> void:
 		animated_sprite.play("hust")
 
 	await get_tree().create_timer(HURT_DURATION).timeout
+
+
+## Còn máu sau khi trúng đòn (GameState gọi): điều khiển lại được, bất tử
+## `invulnerable_time` giây và nhấp nháy để người chơi biết.
+func recover_from_hit(invulnerable_time: float) -> void:
+	if is_dead:
+		return
+	hit_invulnerable_until_msec = Time.get_ticks_msec() + int(invulnerable_time * 1000.0)
+	is_hurt = false
+	movement_locked = false
+	var facing := -1.0 if animated_sprite.flip_h else 1.0
+	velocity = Vector2(-facing * 120.0, -220.0)
+	animated_sprite.play("idle")
+	if _hit_blink_tween:
+		_hit_blink_tween.kill()
+	var blinks := maxi(int(invulnerable_time / 0.12), 1)
+	_hit_blink_tween = create_tween().set_loops(blinks)
+	_hit_blink_tween.tween_property(animated_sprite, "modulate:a", 0.25, 0.06)
+	_hit_blink_tween.tween_property(animated_sprite, "modulate:a", 1.0, 0.06)
+	_hit_blink_tween.finished.connect(func() -> void: animated_sprite.modulate.a = 1.0)
+
+
+func is_hit_invulnerable() -> bool:
+	return not is_dead and Time.get_ticks_msec() < hit_invulnerable_until_msec
 
 
 func die() -> void:

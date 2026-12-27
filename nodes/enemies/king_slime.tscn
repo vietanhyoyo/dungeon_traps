@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/king_slime.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/king-slime.png" id="2_sheet"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/king-slime-sheet.png" id="2_sheet"]
 [ext_resource type="PackedScene" uid="uid://dhq0pa6na6p7k" path="res://nodes/killzone.tscn" id="3_killzone"]
 
 [sub_resource type="Shader" id="Shader_hit_flash"]
@@ -24,10 +24,10 @@ shader_parameter/flash_amount = 0.0
 shader_parameter/flash_color = Color(1, 0.96, 0.78, 1)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
-size = Vector2(128, 80)
+size = Vector2(104, 66)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_killzone"]
-size = Vector2(100, 62)
+size = Vector2(84, 52)
 
 [sub_resource type="Gradient" id="Gradient_glow"]
 offsets = PackedFloat32Array(0, 0.25, 1)
@@ -47,24 +47,24 @@ script = ExtResource("1_script")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
 material = SubResource("ShaderMaterial_flash")
-position = Vector2(0, -77)
+position = Vector2(0, -46)
 texture = ExtResource("2_sheet")
-hframes = 7
-vframes = 6
-frame = 28
+hframes = 8
+vframes = 9
+frame = 40
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(0, -42)
+position = Vector2(0, -34)
 shape = SubResource("RectangleShape2D_body")
 
 [node name="Killzone" parent="." instance=ExtResource("3_killzone")]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Killzone"]
-position = Vector2(0, -33)
+position = Vector2(0, -27)
 shape = SubResource("RectangleShape2D_killzone")
 
 [node name="Glow" type="PointLight2D" parent="."]
-position = Vector2(0, -50)
+position = Vector2(0, -40)
 color = Color(0.35, 0.6, 1, 1)
 energy = 0.9
 texture = SubResource("GradientTexture2D_glow")

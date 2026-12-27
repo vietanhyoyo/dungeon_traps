@@ -2,35 +2,63 @@ extends CharacterBody2D
 class_name KingSlime
 ## Boss King Slime (level 10). Gốc node đặt ở giữa đáy (chân) boss, trên mặt sàn.
 ##
-## Ngủ (mắt nhắm) cho tới khi KingSlimeArena gọi start_fight(). Sau đó luân
-## phiên 4 đòn, đòn nào cũng có nhịp báo trước (rung người / bóng đổ):
+## Ẩn trên trần cho tới khi KingSlimeArena gọi start_fight(): hiện WARNING, boss
+## nhảy từ trên xuống, gầm lên rồi mới vào trận. Sau đó luân
+## phiên 3 đòn, đòn nào cũng có nhịp báo trước (rung người / bóng đổ):
 ##   - Hop: nhảy liên tiếp đè về phía người chơi.
-##   - Royal Slam: bật cao bám theo người chơi, dậm xuống tạo sóng chấn động
-##     chạy dọc sàn hai phía, phải nhảy qua.
 ##   - King's Slime Burst: phun một quạt giọt slime bay vòng cung (chém vỡ được).
-##   - Slime Drop: gọi slime nhỏ rơi từ trần xuống chỗ có bóng đổ.
-## Còn nửa máu thì sang phase 2: nhanh hơn, nhảy nhiều hơn, sóng/đạn dày hơn.
+##   - Slime Spit: phồng má lấy hơi rồi há miệng phun từng con slime nhỏ bay tới
+##     chỗ có bóng đổ.
+## Còn nửa máu thì sang phase 2: nhanh hơn, nhảy nhiều hơn, đạn và slime dày hơn.
 
 signal defeated
 signal health_changed(current: int, maximum: int)
 
-const SHEET_FRAME_SIZE := Vector2(180, 160)
+## Sheet king-slime-sheet.png: ô 192x192, 8 cột x 9 hàng (ghép từ king-slime.png,
+## king-slime-jump-up.png, king-slime-jump-down.png).
+const SHEET_FRAME_SIZE := Vector2(192, 192)
 ## Tên animation -> [hàng trong sheet, số khung, fps, lặp].
 const ANIMS := {
-	&"idle": [0, 4, 6.0, true],
-	&"prepare": [1, 3, 12.0, false],
-	&"jump": [2, 2, 8.0, true],
-	&"land": [3, 3, 14.0, false],
-	&"sleep": [4, 2, 1.5, true],
-	&"hurt": [4, 2, 14.0, false],
-	&"death": [5, 7, 6.0, false],
+	&"idle": [0, 8, 8.0, true],
+	&"prepare": [1, 4, 12.0, false],
+	&"jump": [2, 2, 10.0, true],
+	&"fall": [3, 2, 8.0, true],
+	&"land": [4, 7, 18.0, false],
+	&"sleep": [5, 2, 1.5, true],
+	&"death": [6, 7, 6.0, false],
+	&"spit_charge": [7, 4, 7.0, false],
+	&"spit": [8, 5, 11.0, false],
 }
-const HALF_WIDTH := 66.0
+const HALF_WIDTH := 54.0
+## Sheet vẽ mặt boss nhìn sang trái. Người chơi lệch quá khoảng này mới quay mặt,
+## để boss không lật qua lật lại khi người chơi đứng ngay giữa thân.
+const FACE_DEADZONE := 8.0
+## Cú nhảy hop: đủ cao và đủ lâu để người chơi (cao 62px, chạy 180px/s) chui qua
+## bên dưới từ mép này sang mép kia của boss. Đỉnh cao hơn nữa thì vương miện ra
+## khỏi khung hình.
+const HOP_HEIGHT := 210.0
+const HOP_DURATION := 0.9
+const HOP_DURATION_PHASE2 := 0.8
+## Khung há miệng to nhất của animation "spit": slime nhỏ bay ra ở khung này.
+const SPIT_FRAME := 1
+## Miệng boss so với chân, khi quay mặt sang trái.
+const MOUTH_OFFSET := Vector2(-7.0, -20.0)
+const MINION_ARC_HEIGHT := 120.0
+const MINION_FLY_TIME := 0.85
+## Tâm slime nhỏ cao hơn sàn chừng này lúc đứng.
+const MINION_FLOOR_OFFSET := 17.0
 const BULLET_SCENE := preload("res://nodes/enemies/king_slime_bullet.tscn")
-const SHOCKWAVE_SCENE := preload("res://nodes/enemies/king_slime_shockwave.tscn")
 const MINION_SCENE := preload("res://nodes/enemies/slime.tscn")
+const WARNING_SCRIPT := preload("res://scripts/ui/boss_warning.gd")
+## Màn dạo đầu: bóng đổ hiện ra sau từng này giây kể từ lúc WARNING bật lên.
+const INTRO_SHADOW_TIME := 1.1
+const INTRO_FALL_TIME := 0.4
+## Boss đáp xuống cách người chơi chừng này, về phía còn nhiều chỗ hơn.
+const INTRO_LAND_DISTANCE := 300.0
+## Khoảng cách từ chân tới đỉnh vương miện, để boss xuất hiện ngay dưới trần.
+const SPRITE_HEIGHT := 103.0
 const HUD_FONT := preload("res://assets/fonts/PixelOperator8-Bold.ttf")
-const SHEET_TEXTURE := preload("res://assets/sprites/enemies/king-slime.png")
+const SHEET_TEXTURE := preload("res://assets/sprites/enemies/king-slime-sheet.png")
 
 const JUMP_SOUND := preload("res://assets/sounds/jump.wav")
 const LAND_SOUND := preload("res://assets/sounds/boulder_drop.ogg")
@@ -48,7 +76,7 @@ const PHASE2_TINT := Color(1.3, 0.7, 0.95)
 ## Mép trong tường trái/phải của phòng boss (toạ độ x toàn cục).
 @export var arena_left := 5152.0
 @export var arena_right := 6048.0
-## Mép dưới trần phòng boss (toạ độ y toàn cục): slime nhỏ rơi từ đây.
+## Mép dưới trần phòng boss (toạ độ y toàn cục): boss nhảy xuống từ đây.
 @export var ceiling_y := 768.0
 @export_range(0, 8, 1) var max_minions := 4
 
@@ -56,6 +84,7 @@ var current_health := 0
 var phase := 1
 var is_dead := false
 var is_fighting := false
+var _intro_started := false
 
 var _floor_y := 0.0
 var _anim: StringName = &""
@@ -89,12 +118,15 @@ func _ready() -> void:
 	_sprite_base_position = sprite.position
 	if sprite.material:
 		sprite.material = sprite.material.duplicate()
-	_play(&"sleep")
+	_play(&"fall")
 	_build_hud()
+	_set_waiting(true)
 
 
 func _process(delta: float) -> void:
 	_advance_animation(delta)
+	if is_fighting:
+		_face_player()
 	if _sprite_shake_left > 0.0:
 		_sprite_shake_left -= delta
 		sprite.position = _sprite_base_position + Vector2(
@@ -107,7 +139,7 @@ func _process(delta: float) -> void:
 
 
 # --------------------------------------------------------------------------
-# Animation thủ công trên Sprite2D (sheet 7 cột x 6 hàng).
+# Animation thủ công trên Sprite2D (sheet 8 cột x 9 hàng).
 
 func _play(anim: StringName, restart := true) -> void:
 	if _anim == anim and not restart:
@@ -143,6 +175,12 @@ func _apply_frame() -> void:
 	sprite.frame = int(data[0]) * sprite.hframes + _anim_frame
 
 
+func _face_player() -> void:
+	var offset := _player_x() - global_position.x
+	if absf(offset) > FACE_DEADZONE:
+		sprite.flip_h = offset > 0.0
+
+
 func _wait_anim() -> void:
 	while not _anim_done and not is_dead:
 		await get_tree().process_frame
@@ -152,14 +190,56 @@ func _wait_anim() -> void:
 # Trận đấu.
 
 func start_fight() -> void:
-	if is_fighting or is_dead:
+	if _intro_started or is_fighting or is_dead:
 		return
+	_intro_started = true
+	await _play_intro()
 	is_fighting = true
 	_fight_loop()
 
 
+## Chờ trên trần: không hiện, không va chạm, không bị nhắm bắn.
+func _set_waiting(waiting: bool) -> void:
+	visible = not waiting
+	collision_shape.set_deferred("disabled", waiting)
+	killzone.set_deferred("monitoring", not waiting)
+	if waiting:
+		remove_from_group(&"enemy")
+	else:
+		add_to_group(&"enemy")
+
+
+func _play_intro() -> void:
+	var warning := WARNING_SCRIPT.new()
+	warning.boss_name = "KING SLIME"
+	get_parent().add_child(warning)
+	await _wait(INTRO_SHADOW_TIME)
+
+	# Bóng đổ báo trước chỗ boss đáp xuống.
+	var side := 1.0 if _player_x() < (arena_left + arena_right) * 0.5 else -1.0
+	var land_x := _clamp_x(_player_x() + side * INTRO_LAND_DISTANCE)
+	var marker := _spawn_marker(land_x, 70.0)
+	await _wait(WARNING_SCRIPT.DURATION - INTRO_SHADOW_TIME)
+
+	global_position = Vector2(land_x, ceiling_y + SPRITE_HEIGHT)
+	_face_player()
+	_play(&"fall")
+	visible = true
+	_play_sound(JUMP_SOUND, 0.45, 0.0)
+	_move_tween = create_tween()
+	_move_tween.tween_property(self, "global_position:y", _floor_y, INTRO_FALL_TIME) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	await _move_tween.finished
+	_free_marker(marker)
+	_land(10.0, true)
+	await _wait(0.5)
+	_face_player()
+	# Chỉ gây và nhận sát thương từ đây: cú đáp dạo đầu không làm mất máu.
+	_set_waiting(false)
+
+
 func _fight_loop() -> void:
-	# Mở mắt, gầm lên, thanh máu hiện ra.
+	# Gầm lên, thanh máu hiện ra.
 	_play(&"prepare")
 	_shake_sprite(0.9, 2.0)
 	_play_sound(ROAR_SOUND, 0.55, 2.0)
@@ -177,12 +257,10 @@ func _fight_loop() -> void:
 		match attack:
 			&"hop":
 				await _attack_hop()
-			&"slam":
-				await _attack_slam()
 			&"burst":
 				await _attack_burst()
-			&"drop":
-				await _attack_drop()
+			&"spit":
+				await _attack_spit()
 		if is_dead:
 			return
 		_play(&"idle")
@@ -192,9 +270,9 @@ func _fight_loop() -> void:
 func _choose_attack() -> StringName:
 	if _last_attack == &"":
 		return &"hop"
-	var options := {&"hop": 3, &"burst": 2, &"slam": 2}
+	var options := {&"hop": 3, &"burst": 2}
 	if _alive_minion_count() < max_minions:
-		options[&"drop"] = 1 if phase == 1 else 2
+		options[&"spit"] = 2 if phase == 1 else 3
 	# Không lặp lại đòn lớn hai lần liền.
 	if _last_attack != &"hop":
 		options.erase(_last_attack)
@@ -221,69 +299,13 @@ func _attack_hop() -> void:
 		target_x = clampf(target_x, global_position.x - 280.0, global_position.x + 280.0)
 		_play(&"jump")
 		_play_sound(JUMP_SOUND, 0.55, -2.0)
-		await _jump_arc(target_x, 125.0, 0.62 if phase == 1 else 0.52)
+		await _jump_arc(target_x, HOP_HEIGHT, HOP_DURATION if phase == 1 else HOP_DURATION_PHASE2)
 		if is_dead:
 			return
 		_land(3.0, false)
 		await _wait(0.32 if phase == 1 else 0.22)
 		if is_dead:
 			return
-
-
-func _attack_slam() -> void:
-	_play(&"prepare")
-	_shake_sprite(0.7, 2.0)
-	_play_sound(ROAR_SOUND, 0.7, -2.0)
-	await _wait(0.7 if phase == 1 else 0.5)
-	if is_dead:
-		return
-
-	# Bật lên cao trên đầu người chơi.
-	_play(&"jump")
-	_play_sound(JUMP_SOUND, 0.45, 0.0)
-	var rise_x := _clamp_x(_player_x())
-	var peak := Vector2(lerpf(global_position.x, rise_x, 0.7), _floor_y - 250.0)
-	_move_tween = create_tween()
-	_move_tween.tween_property(self, "global_position", peak, 0.45) \
-		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	await _move_tween.finished
-	if is_dead:
-		return
-
-	# Lơ lửng bám theo người chơi, khoá vị trí ngay trước khi dậm.
-	var marker := _spawn_marker(global_position.x, 70.0)
-	var hang := 0.6 if phase == 1 else 0.45
-	var t := 0.0
-	while t < hang:
-		await get_tree().physics_frame
-		if is_dead:
-			return
-		if get_tree().paused:
-			continue
-		var dt := get_physics_process_delta_time()
-		t += dt
-		if t < hang - 0.18:
-			global_position.x = move_toward(global_position.x, _clamp_x(_player_x()), 230.0 * dt)
-		marker.global_position.x = global_position.x
-
-	_move_tween = create_tween()
-	_move_tween.tween_property(self, "global_position:y", _floor_y, 0.2) \
-		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	await _move_tween.finished
-	_free_marker(marker)
-	if is_dead:
-		return
-	_land(8.0, true)
-	_spawn_shockwaves()
-	if phase == 2:
-		await _wait(0.55)
-		if is_dead:
-			return
-		_play(&"land")
-		_shake_camera(4.0, 0.25)
-		_play_sound(LAND_SOUND, 0.8, -2.0)
-		_spawn_shockwaves()
-	await _wait(0.7)
 
 
 func _attack_burst() -> void:
@@ -303,7 +325,7 @@ func _attack_burst() -> void:
 		_play_sound(SPIT_SOUND, 0.75, 0.0)
 		_squash_pulse()
 		_play(&"prepare")
-		_anim_frame = 2
+		_anim_frame = int(ANIMS[&"prepare"][1]) - 1
 		_apply_frame()
 		await _wait(0.5)
 		if is_dead:
@@ -311,25 +333,29 @@ func _attack_burst() -> void:
 	await _wait(0.3)
 
 
-func _attack_drop() -> void:
-	_play(&"prepare")
-	_shake_sprite(0.5, 1.5)
+func _attack_spit() -> void:
+	# Phồng má lấy hơi, bóng đổ báo trước chỗ slime sẽ rơi.
+	_play(&"spit_charge")
+	_shake_sprite(0.8, 1.5)
 	_play_sound(ROAR_SOUND, 0.9, -3.0)
-	await _wait(0.45)
-	if is_dead:
-		return
-	_play(&"land")
-	_shake_camera(4.0, 0.3)
-	_play_sound(LAND_SOUND, 0.7, -2.0)
 
 	var count := mini(2 if phase == 1 else 3, max_minions - _alive_minion_count())
 	var xs: Array[float] = []
 	var player_x := _player_x()
+	# Miệng hướng về người chơi nên slime chỉ bay về phía đó, trừ khi hết chỗ.
+	var front_left := arena_left + 40.0
+	var front_right := arena_right - 40.0
+	if player_x < global_position.x:
+		front_right = maxf(front_left, global_position.x - HALF_WIDTH - 20.0)
+	else:
+		front_left = minf(front_right, global_position.x + HALF_WIDTH + 20.0)
 	for i in count:
 		var x := 0.0
 		for attempt in 12:
 			if i == 0:
 				x = player_x + randf_range(-50.0, 50.0)
+			elif attempt < 9:
+				x = randf_range(front_left, front_right)
 			else:
 				x = randf_range(arena_left + 40.0, arena_right - 40.0)
 			x = clampf(x, arena_left + 30.0, arena_right - 30.0)
@@ -344,13 +370,19 @@ func _attack_drop() -> void:
 	var markers: Array[Node2D] = []
 	for x in xs:
 		markers.append(_spawn_marker(x, 18.0))
-	await _wait(0.9)
-	for m in markers:
-		_free_marker(m)
-	if is_dead:
-		return
-	for x in xs:
-		_spawn_minion(x)
+	await _wait(0.8)
+
+	# Mỗi con một lần há miệng.
+	for i in xs.size():
+		if is_dead:
+			return
+		_play(&"spit")
+		while _anim == &"spit" and _anim_frame < SPIT_FRAME and not is_dead:
+			await get_tree().process_frame
+		if is_dead:
+			return
+		_spit_minion(xs[i], markers[i])
+		await _wait_anim()
 	await _wait(0.5)
 
 
@@ -363,7 +395,10 @@ func _jump_arc(target_x: float, height: float, duration: float) -> void:
 	_move_tween.tween_method(func(t: float) -> void:
 		global_position = Vector2(
 			lerpf(start_x, target_x, t), _floor_y - 4.0 * height * t * (1.0 - t)
-		), 0.0, 1.0, duration)
+		)
+		# Qua đỉnh cung nhảy thì chuyển sang tư thế rơi.
+		if t >= 0.5 and _anim == &"jump":
+			_play(&"fall"), 0.0, 1.0, duration)
 	await _move_tween.finished
 
 
@@ -376,29 +411,51 @@ func _land(shake: float, heavy: bool) -> void:
 	_play_sound(LAND_SOUND, 1.0 if heavy else 1.25, -2.0 if heavy else -5.0)
 
 
-func _spawn_shockwaves() -> void:
-	for dir in [-1, 1]:
-		var wave := SHOCKWAVE_SCENE.instantiate()
-		wave.direction = dir
-		wave.speed = 280.0 if phase == 1 else 330.0
-		wave.min_x = arena_left + 12.0
-		wave.max_x = arena_right - 12.0
-		get_parent().add_child(wave)
-		wave.global_position = Vector2(global_position.x + dir * (HALF_WIDTH - 10.0), _floor_y)
-
-
 func _spawn_bullet(initial_velocity: Vector2) -> void:
 	var bullet := BULLET_SCENE.instantiate()
 	get_parent().add_child(bullet)
 	bullet.launch(global_position + Vector2(0.0, -70.0), initial_velocity)
 
 
-func _spawn_minion(x: float) -> void:
+## Phun một slime nhỏ từ miệng, bay vòng cung tới `x` rồi tự đi như slime thường.
+func _spit_minion(x: float, marker: Node2D) -> void:
 	var minion := MINION_SCENE.instantiate() as Node2D
 	get_parent().add_child(minion)
-	minion.global_position = Vector2(x, ceiling_y + 24.0)
-	minion.set("direction", 1 if randf() < 0.5 else -1)
+	var mouth := MOUTH_OFFSET
+	if sprite.flip_h:
+		mouth.x = -mouth.x
+	var start := global_position + mouth
+	var target := Vector2(x, _floor_y - MINION_FLOOR_OFFSET)
+	minion.global_position = start
+	minion.z_index = z_index + 1
+	minion.set("direction", 1 if x > start.x else -1)
+	# Đang bay thì đường bay do tween điều khiển, chưa đi và chưa rơi tự do.
+	minion.set_physics_process(false)
 	_minions.append(minion)
+	_play_sound(SPIT_SOUND, 0.6, 1.0)
+	_shake_camera(2.5, 0.15)
+
+	var body := minion.get_node("AnimatedSprite2D") as AnimatedSprite2D
+	body.flip_h = x > start.x
+	var full_scale := body.scale
+	body.scale = full_scale * 0.4
+	body.create_tween().tween_property(body, "scale", full_scale, 0.2) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+	var tween := minion.create_tween()
+	tween.tween_method(func(t: float) -> void:
+		# Bị chém giữa không trung thì dừng tại chỗ để tan biến.
+		if not minion.get("is_dead"):
+			minion.global_position = start.lerp(target, t) \
+				+ Vector2(0.0, -4.0 * MINION_ARC_HEIGHT * t * (1.0 - t)),
+		0.0, 1.0, MINION_FLY_TIME)
+	# Chờ theo giờ chứ không theo tween: slime bị chém chết thì tween không báo xong.
+	await _wait(MINION_FLY_TIME)
+	if is_instance_valid(marker):
+		_free_marker(marker)
+	if is_instance_valid(minion) and not minion.get("is_dead"):
+		minion.z_index = 0
+		minion.set_physics_process(true)
 
 
 func _alive_minion_count() -> int:
@@ -533,10 +590,6 @@ func die() -> void:
 		if is_instance_valid(minion) and minion.has_method("die"):
 			minion.die()
 	_minions.clear()
-	# Sóng chấn động còn đang chạy tan luôn.
-	for node in get_parent().get_children():
-		if node.has_method("dissipate"):
-			node.dissipate()
 
 	_sprite_shake_left = 0.0
 	sprite.position = _sprite_base_position
@@ -623,7 +676,7 @@ func _build_hud() -> void:
 	var crown := TextureRect.new()
 	var crown_tex := AtlasTexture.new()
 	crown_tex.atlas = SHEET_TEXTURE
-	crown_tex.region = Rect2(60, 38, 60, 46)
+	crown_tex.region = Rect2(80, 48, 36, 24)
 	crown.texture = crown_tex
 	crown.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	crown.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED

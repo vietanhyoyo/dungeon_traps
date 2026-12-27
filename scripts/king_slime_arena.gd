@@ -1,7 +1,7 @@
 extends Node2D
 class_name KingSlimeArena
 ## Phòng boss King Slime: người chơi bước vào vùng kích hoạt thì cổng sau lưng
-## sập xuống, camera khoá trong phòng và boss thức dậy. Hạ boss xong cổng mở
+## sập xuống, camera khoá trong phòng, WARNING hiện lên rồi boss nhảy xuống. Hạ boss xong cổng mở
 ## lại và cửa sang màn kế tiếp mới hiện ra.
 
 const TILE_TEXTURE := preload("res://assets/sprites/mapp32.png")

@@ -6,6 +6,9 @@ signal restart_countdown_changed(seconds_left: int)
 signal checkpoint_activated(scene_path: String, spawn_position: Vector2)
 ## Phát khi người chơi nhặt hoặc dùng một chìa khoá trong màn hiện tại.
 signal keys_changed
+## Phát khi thanh máu của người chơi thay đổi (nhận máu, trúng đòn, mất máu).
+## maximum = 0 nghĩa là người chơi không có thanh máu (chết ngay khi trúng đòn).
+signal player_health_changed(current: int, maximum: int)
 
 enum KeyState {
 	HELD,
@@ -21,6 +24,10 @@ const DEFAULT_RESTART_SCENE_PATH := "res://nodes/scenes/level_1.tscn"
 const COUNTDOWN_FONT := preload("res://assets/fonts/PixelOperator8-Bold.ttf")
 const GAME_OVER_SOUND := preload("res://assets/sounds/game_over.mp3")
 const RESTART_DELAY_SECONDS := 5
+## Thời gian giữ tư thế trúng đòn trước khi nhân vật điều khiển lại được.
+const PLAYER_HURT_SECONDS := 0.4
+## Khung bất tử sau khi trúng đòn mà vẫn còn máu (tính sau PLAYER_HURT_SECONDS).
+const PLAYER_INVULNERABLE_SECONDS := 1.2
 
 var state: State = State.PLAYING
 var _respawn_as_serelyn := false
@@ -51,6 +58,12 @@ var _saved_skills := {}
 var _level_keys := {}
 ## Thành viên đã gia nhập đội, lưu trong file save ngay sau hội thoại.
 var _party_members := {}
+## Thanh máu của người chơi. Bình thường không có (0): trúng đòn là chết như cũ.
+## Vật phẩm Royal Heart (trước phòng boss) cấp máu cho riêng màn hiện tại.
+var player_health := 0
+var player_max_health := 0
+var _health_scene_path := ""
+var _hit_invulnerable_until_msec := 0
 
 
 func _ready() -> void:
@@ -80,6 +93,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func trigger_game_over(player: Node2D) -> void:
 	if state == State.GAME_OVER:
 		return
+	if _absorb_hit(player):
+		return
 
 	_respawn_as_serelyn = player != null and player.name == &"Serelyn"
 	_respawn_character_pending = true
@@ -98,6 +113,69 @@ func trigger_game_over(player: Node2D) -> void:
 
 	if player and player.has_method("die"):
 		player.die()
+
+
+# --------------------------------------------------------------------------
+# Thanh máu người chơi.
+
+## Cấp thanh máu đầy `amount` cho người chơi, chỉ có hiệu lực trong màn hiện tại.
+func grant_player_health(amount: int) -> void:
+	player_max_health = maxi(amount, 1)
+	player_health = player_max_health
+	_health_scene_path = _get_current_scene_path()
+	player_health_changed.emit(player_health, player_max_health)
+
+
+func has_player_health() -> bool:
+	return player_max_health > 0 and _health_scene_path == _get_current_scene_path()
+
+
+## Đang trong khung bất tử sau khi trúng đòn (chỉ khi có thanh máu).
+func is_player_hit_invulnerable() -> bool:
+	return has_player_health() and Time.get_ticks_msec() < _hit_invulnerable_until_msec
+
+
+func _clear_player_health() -> void:
+	var had_health := player_max_health > 0
+	player_health = 0
+	player_max_health = 0
+	_health_scene_path = ""
+	_hit_invulnerable_until_msec = 0
+	if had_health:
+		player_health_changed.emit(0, 0)
+
+
+## Có thanh máu thì đòn chí mạng chỉ trừ 1 máu: trả về true nếu người chơi sống
+## sót (không game over). Hết máu thì trả về false để chết như bình thường.
+func _absorb_hit(player: Node2D) -> bool:
+	if not has_player_health():
+		if player_max_health > 0:
+			_clear_player_health()
+		return false
+	# Trùng đòn trong khung bất tử: bỏ qua, không mất thêm máu.
+	if Time.get_ticks_msec() < _hit_invulnerable_until_msec:
+		return true
+	player_health -= 1
+	player_health_changed.emit(player_health, player_max_health)
+	if player_health <= 0:
+		_clear_player_health()
+		return false
+	_hit_invulnerable_until_msec = Time.get_ticks_msec() \
+		+ int((PLAYER_HURT_SECONDS + PLAYER_INVULNERABLE_SECONDS) * 1000.0)
+	_recover_player_after_hit(player)
+	return true
+
+
+func _recover_player_after_hit(player: Node2D) -> void:
+	# Hazard có thể đã gọi take_hit() trước khi báo game over; gọi lại cũng vô hại
+	# (take_hit tự bỏ qua khi đang chịu đòn).
+	if player and player.has_method("take_hit"):
+		player.take_hit()
+	await get_tree().create_timer(PLAYER_HURT_SECONDS, false).timeout
+	if state == State.GAME_OVER or not is_instance_valid(player):
+		return
+	if player.has_method("recover_from_hit"):
+		player.recover_from_hit(PLAYER_INVULNERABLE_SECONDS)
 
 
 func is_game_over() -> bool:
@@ -270,6 +348,7 @@ func _stars_of_current_scene() -> Dictionary:
 
 func reset_to_playing() -> void:
 	state = State.PLAYING
+	_clear_player_health()
 	_is_counting_down = false
 	_restart_scene_path = DEFAULT_RESTART_SCENE_PATH
 	_hide_countdown()
